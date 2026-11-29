@@ -3,7 +3,7 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef } from "react";
-import { TIER_COLOR } from "@/lib/emblem/colors";
+import { mapColor } from "@/lib/emblem/map-steps";
 import type { MapJump, MapRegion } from "./types";
 import styles from "./MapView.module.css";
 
@@ -77,13 +77,13 @@ export default function RegionMap({ regions, jumps, jump, selected, onSelect, on
           const slug = (f.properties as { slug: string }).slug;
           const region = bySlug.get(slug);
           if (!region) continue;
-          const color = region.tier ? TIER_COLOR[region.tier] : NO_TIER;
-          const base: L.PathOptions = { color, weight: 1.5, opacity: 0.95, fillColor: color, fillOpacity: 0.42 };
+          const color = region.tier ? mapColor(region.tier) : NO_TIER;
+          const base: L.PathOptions = { color: "#9cc9f5", weight: 1, opacity: 0.7, fillColor: color, fillOpacity: 0.82 };
           let layer: L.Path;
           let bounds: L.LatLngBounds;
           if (f.geometry.type === "Point") {
             const [lng, lat] = f.geometry.coordinates as [number, number];
-            const dot = L.circleMarker([lat, lng], { ...base, radius: 10, fillOpacity: 0.7 });
+            const dot = L.circleMarker([lat, lng], { ...base, radius: 10, fillOpacity: 0.9 });
             layer = dot;
             bounds = L.latLngBounds([lat - 0.02, lng - 0.02], [lat + 0.02, lng + 0.02]);
           } else {
@@ -127,7 +127,7 @@ export default function RegionMap({ regions, jumps, jump, selected, onSelect, on
   useEffect(() => {
     for (const [slug, { layer, base }] of layers.current) {
       const on = slug === selected;
-      layer.setStyle(on ? { ...base, weight: 3.5, color: "#ffffff", fillOpacity: 0.62 } : base);
+      layer.setStyle(on ? { ...base, weight: 3.5, color: "#ffffff", opacity: 1, fillOpacity: 0.95 } : base);
       if (on) layer.bringToFront();
     }
   }, [selected]);
