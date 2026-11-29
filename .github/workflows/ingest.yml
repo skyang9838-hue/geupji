@@ -31,7 +31,10 @@ jobs:
           node-version: 22
           cache: npm
 
+      # postinstall runs `prisma generate`, and prisma.config.ts needs this variable
       - run: npm ci
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
 
       - name: Apply migrations
         run: npx prisma migrate deploy
