@@ -1,5 +1,13 @@
 # STATUS — 2026-11-09
 
+## 2026-11-29 배포
+
+- 운영 https://geupji.vercel.app (Vercel `geupji`, main push = 배포, `vercel.json` sin1). DB는 Neon 무료 `geupji-db`.
+- 0.5GB 한도 때문에 운영 DB에는 84㎡(83~86) 2015년부터 + 최근 1년 전 면적만 (94만 건, 341MB). 20년 그래프는 다시 발행하면 2015년부터. 로컬 `geupji_real`은 전부 그대로.
+- CLI `vercel deploy`는 `.vercelignore`로 `.pgdata`를 뺀다.
+- 지도 색: 티어 10색 → 파랑 5단계(밝을수록 높음, `lib/emblem/map-steps.ts`).
+- 남은 것: GitHub Actions 비밀값 등록 (Playground `웹앱/geupji-actions-setup.ps1`, 사용자 실행).
+
 ## 2026-11-10 지도 페이지 `/map`
 
 - 사용자: "지도에 급지 색칠하는 거 해 보고 싶다". 51개 지역을 오늘 판 티어 색으로 칠한 지도. 상단 메뉴에 "지도"(랭킹 다음). 지역을 가리키거나 누르면 오른쪽(좁은 화면은 아래) 카드에 엠블럼·티어·급지·순위·84㎡ 대표가·대장 단지·`/r/<slug>` 링크. 바로가기 버튼: 수도권(첫 화면)·서울·대전·대구 수성·부산 해운대. 줌 11부터 지역 이름이 지도 위에 뜬다. 범례는 10티어 색 + 엠블럼 + 이름 + 곳 수.
