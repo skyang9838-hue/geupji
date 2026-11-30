@@ -42,7 +42,7 @@ export function TierBoard({ snapshots, regions }: { snapshots: RegionSnapshot[];
               style={{ "--c": `var(--t-${tier.id})`, "--i": i } as CSSProperties}
             >
               <div className={styles.label}>
-                <TierEmblem tier={tier.id} size={48} className={styles.emblem} />
+                <TierEmblem tier={tier.id} size={44} className={styles.emblem} />
                 <div>
                   <p className={styles.tierName}>{tier.name}</p>
                   <p className={styles.rule}>{rule(tier, anchor)}</p>
