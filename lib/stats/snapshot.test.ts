@@ -223,6 +223,18 @@ describe("buildRegionSnapshot", () => {
 
       expect(leaderIn(snap, "201512")).toBe("싼단지");
     });
+
+    it("keeps a configured leader through more than a year without trades, carrying its last price", () => {
+      // 동탄역롯데캐슬: no 84㎡ deal from April 2022 to May 2023
+      const pinned = complex("1", "지정대장", [t("2014-03-10", 100000), t("2026-09-10", 300000), t("2026-09-20", 300000)]);
+      const cheaper = monthly("2", "싼단지", () => 70000);
+
+      const snap = buildRegionSnapshot({ ...region, leaderAptSeq: "1" }, [pinned, cheaper], AS_OF);
+
+      expect(snap.history.find((h) => h.ym === "201512")).toEqual({ ym: "201512", priceManwon: 100000 });
+      // before its first trade the auto rule still fills the month
+      expect(snap.history.find((h) => h.ym === "201402")).toMatchObject({ leaderName: "싼단지" });
+    });
   });
 
   it("leaves an empty region without a leader, price or history", () => {

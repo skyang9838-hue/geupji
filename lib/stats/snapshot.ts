@@ -154,8 +154,9 @@ export const LEADER_SWITCH_MONTHS = 3;
 /**
  * The region's price at every month end from January 2006, the as-of day closing
  * the last month. Each month is priced by whoever led then: the configured
- * leader once it trades, otherwise the same auto rule as today, judged at that
- * month (younger than 30 then, three deals in the year before). Long-run 급지
+ * leader from its first deal on (a quiet spell carries its last price, 사용자
+ * 2026-11-29), otherwise the same auto rule as today, judged at that month
+ * (younger than 30 then, three deals in the year before). Long-run 급지
  * stays "the region's top complex", not one building's price before it existed.
  *
  * The auto leader is sticky (사용자 2026-11-09: "너무 많이 바뀌어도 안 된다"):
@@ -188,7 +189,10 @@ function leaderHistory(
       .filter((p): p is { c: ComplexHistory; rep: RepresentativePrice } => p.rep !== null);
     const live = priced.filter((p) => !p.rep.stale).sort((a, b) => b.rep.priceManwon - a.rep.priceManwon);
 
-    let lead = live.find((p) => p.c === configured);
+    // a configured leader holds the seat from its first deal, however long it then stays quiet
+    const pinned = qualifying.find((q) => q.c === configured);
+    const pinnedRep = pinned ? representativePrice(pinned.trades, day, band) : null;
+    let lead = pinned && pinnedRep ? { c: pinned.c, rep: pinnedRep } : undefined;
     if (lead) {
       seat = lead.c;
       challenger = null;
