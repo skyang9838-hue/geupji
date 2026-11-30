@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { TierEmblem } from "@/components/emblem/TierEmblem";
 import { areaLabel, CHALLENGER_NAMES, type RegionDef } from "@/data/regions";
-import { formatChange } from "@/lib/format/price";
 import { geupjiLabel, romanDivision } from "@/lib/format/tier";
 import type { RegionSnapshot } from "@/lib/stats/snapshot";
 import { TIERS, type Tier } from "@/lib/stats/tiers";
@@ -22,11 +21,11 @@ export function TierBoard({ snapshots, regions }: { snapshots: RegionSnapshot[];
         return (
           <li
             key={tier.id}
-            className={`${styles.row} ${tier.id === "challenger" ? styles.throne : ""} ${members.length ? "" : styles.empty}`}
+            className={`${styles.row} ${members.length ? "" : styles.empty}`}
             style={{ "--c": `var(--t-${tier.id})`, "--i": i } as CSSProperties}
           >
             <div className={styles.label}>
-              <TierEmblem tier={tier.id} size={tier.id === "challenger" ? 64 : 52} className={styles.emblem} />
+              <TierEmblem tier={tier.id} size={52} className={styles.emblem} />
               <div>
                 <p className={styles.tierName}>{tier.name}</p>
                 <p className={styles.rule}>{rule(tier)}</p>
@@ -37,7 +36,6 @@ export function TierBoard({ snapshots, regions }: { snapshots: RegionSnapshot[];
                 {members.map((s) => {
                   const region = bySlug.get(s.regionSlug)!;
                   const st = s.standing!;
-                  const change = s.change3m ? formatChange(s.change3m.diff) : null;
                   return (
                     <li key={s.regionSlug}>
                       <Link href={`/r/${region.slug}`} className={styles.chip}>
@@ -52,11 +50,6 @@ export function TierBoard({ snapshots, regions }: { snapshots: RegionSnapshot[];
                         <span className={styles.price}>
                           <span className="num">{(s.rep!.priceManwon / EOK).toFixed(2)}</span>억
                         </span>
-                        {tier.id === "challenger" && change && (
-                          <span className={`${styles.change} ${styles[change.direction]}`}>
-                            3개월 {change.arrow} {change.text}
-                          </span>
-                        )}
                       </Link>
                     </li>
                   );

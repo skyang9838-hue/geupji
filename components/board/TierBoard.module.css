@@ -173,66 +173,6 @@
   color: var(--text);
 }
 
-.change {
-  grid-column: 2 / -1;
-  justify-self: end;
-  font-size: 16px;
-}
-
-/* ── the throne: challenger gets one wide tile ── */
-
-.throne .label {
-  padding-block: 26px;
-}
-
-.throne .members li {
-  flex-basis: 460px;
-}
-
-.throne .chip {
-  grid-template-columns: 30px minmax(0, 1fr) auto;
-  grid-template-areas:
-    "rank name step"
-    ".    area price"
-    ".    change change";
-  padding: 22px 24px 20px 16px;
-}
-
-.throne .rank {
-  font-size: 26px;
-  color: var(--text);
-}
-
-.throne .name {
-  font-size: 26px;
-}
-
-.throne .price :global(.num) {
-  font-size: 44px;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-
-.throne .area {
-  font-size: 17px;
-}
-
-.throne .change {
-  grid-area: change;
-}
-
-.up {
-  color: var(--up);
-}
-
-.down {
-  color: var(--down);
-}
-
-.flat {
-  color: var(--text-3);
-}
-
 @media (max-width: 720px) {
   .row {
     grid-template-columns: 1fr;
@@ -245,9 +185,6 @@
   .label {
     padding: 16px 16px 8px 20px;
   }
-  .throne .label {
-    padding-block: 18px 8px;
-  }
   .emblem {
     width: 44px;
     height: 44px;
@@ -255,20 +192,10 @@
   .members {
     padding: 4px 10px 10px;
   }
-  .members li,
-  .throne .members li {
+  .members li {
     flex: 1 1 100%;
   }
   .none {
     padding: 0 20px 18px;
-  }
-  .throne .chip {
-    padding: 18px 18px 16px 12px;
-  }
-  .throne .name {
-    font-size: 22px;
-  }
-  .throne .price :global(.num) {
-    font-size: 36px;
   }
 }
