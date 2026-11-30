@@ -5,6 +5,8 @@ import { BASE_BAND, shiftDate, type StatTrade } from "@/lib/stats/representative
 import { rankEdition } from "@/lib/stats/ladder";
 import { buildRegionSnapshot, type RegionFacts, type RegionSnapshot } from "@/lib/stats/snapshot";
 import type { TierLevel } from "@/lib/stats/tiers";
+import { mergeFrozenHistory, type FrozenHistoryFile } from "@/lib/stats/frozen-history";
+import frozenHistory from "@/data/history-2006-2014.json";
 import type { ApplyResult } from "./store";
 
 export interface RunOutcome {
@@ -41,31 +43,10 @@ export async function publishEdition(
   const tradeEventsToday: EditionEvent[] = [];
 
   for (const region of regions) {
-    const complexes = await db.complex.findMany({
-      where: { umdName: { in: region.dongs }, sggCd: { in: region.districts.map((d) => d.code) } },
-      include: { trades: { where: { dealDate: { lte: asOfDate } }, orderBy: { dealDate: "asc" } } },
-    });
+    const histories = await loadRegionHistories(db, region, asOfDate);
 
-    const histories = complexes.map((c) => ({
-      aptSeq: c.aptSeq,
-      name: c.name,
-      buildYear: c.buildYear,
-      umdName: c.umdName,
-      rows: c.trades,
-      trades: c.trades.map(
-        (t): StatTrade => ({
-          dealDate: isoDay(t.dealDate),
-          priceManwon: t.priceManwon,
-          areaM2: t.areaM2,
-          floor: t.floor,
-          dealingType: t.dealingType,
-          cancelled: t.cancelled,
-          removed: t.removedAt !== null,
-        }),
-      ),
-    }));
-
-    const fact = buildRegionSnapshot(region, histories, asOf);
+    const built = buildRegionSnapshot(region, histories, asOf);
+    const fact = { ...built, history: mergeFrozenHistory(built.history, frozenFor(region.slug), built.leader?.name ?? null) };
     facts.push(fact);
 
     const leader = fact.leader && histories.find((h) => h.aptSeq === fact.leader!.aptSeq);
@@ -105,6 +86,36 @@ export async function publishEdition(
 
   const last = await db.edition.aggregate({ _max: { number: true } });
   return db.edition.create({ data: { ...data, number: (last._max.number ?? 0) + 1, asOf: asOfDate } });
+}
+
+/** One region's complexes with their trades up to asOf, in the shape the stats functions read. */
+export async function loadRegionHistories(db: PrismaClient, region: RegionDef, asOfDate: Date) {
+  const complexes = await db.complex.findMany({
+    where: { umdName: { in: region.dongs }, sggCd: { in: region.districts.map((d) => d.code) } },
+    include: { trades: { where: { dealDate: { lte: asOfDate } }, orderBy: { dealDate: "asc" } } },
+  });
+  return complexes.map((c) => ({
+    aptSeq: c.aptSeq,
+    name: c.name,
+    buildYear: c.buildYear,
+    umdName: c.umdName,
+    rows: c.trades,
+    trades: c.trades.map(
+      (t): StatTrade => ({
+        dealDate: isoDay(t.dealDate),
+        priceManwon: t.priceManwon,
+        areaM2: t.areaM2,
+        floor: t.floor,
+        dealingType: t.dealingType,
+        cancelled: t.cancelled,
+        removed: t.removedAt !== null,
+      }),
+    ),
+  }));
+}
+
+function frozenFor(slug: string) {
+  return (frozenHistory as FrozenHistoryFile).regions[slug];
 }
 
 function uniqueEvents(events: EditionEvent[]): EditionEvent[] {
