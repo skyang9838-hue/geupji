@@ -22,9 +22,22 @@ export function MapView({ regions, jumps, legend }: { regions: MapRegion[]; jump
   const [legendHover, setLegendHover] = useState<TierId | null>(null);
   const [legendPinned, setLegendPinned] = useState<TierId | null>(null);
 
+  const [flyTo, setFlyTo] = useState<{ slug: string | null; n: number }>({ slug: null, n: 0 });
+
   const shown = regions.find((r) => r.slug === (hovered ?? selected)) ?? null;
-  // 범례를 가리키면 그 티어, 아니면 가리키거나 고른 지역의 티어를 밝힌다
-  const focusTier = legendHover ?? legendPinned ?? shown?.tier ?? null;
+  // 범례를 가리키거나 고정했으면 그 티어, 아니면 가리키거나 고른 지역의 티어를 밝힌다. 아무것도 없으면 기본 지도
+  const byLegend = legendHover ?? legendPinned;
+  const focusTier = byLegend ?? shown?.tier ?? null;
+  const sameTier = focusTier
+    ? regions.filter((r) => r.tier === focusTier).sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
+    : [];
+  const focusName = focusTier ? legend.find((l) => l.tier === focusTier)?.name : null;
+  const pick = (slug: string) => {
+    setHovered(null); // 폰 탭은 mouseout 없이 hover를 남긴다 → 카드가 옛 지역에 붙어 있지 않게
+    setSelected(slug);
+    setLegendPinned(null);
+    setFlyTo((p) => ({ slug, n: p.n + 1 }));
+  };
 
   return (
     <div className={styles.wrap}>
@@ -47,8 +60,10 @@ export function MapView({ regions, jumps, legend }: { regions: MapRegion[]; jump
             jumps={jumps}
             jump={jump}
             selected={selected}
+            flyTo={flyTo}
             focusTier={focusTier}
             onSelect={(slug) => {
+              setHovered(null); // 폰 탭은 mouseout이 없어 hover가 남는다 → 빈 곳을 눌러도 안 풀리던 것
               setSelected(slug);
               setLegendPinned(null);
             }}
@@ -87,11 +102,44 @@ export function MapView({ regions, jumps, legend }: { regions: MapRegion[]; jump
         </section>
       </div>
 
-      <aside className={styles.card} aria-live="polite">
-        {shown ? (
-          <RegionCard region={shown} />
-        ) : (
-          <p className={styles.hint}>지역을 누르거나 가리키면 여기에 티어와 대장 단지가 나와요.</p>
+      <aside className={styles.side} aria-live="polite">
+        {!byLegend && (
+          <div className={styles.card}>
+            {shown ? (
+              <RegionCard region={shown} />
+            ) : (
+              <p className={styles.hint}>지역을 가리키면 같은 티어가 밝아지고, 누르면 고정돼요. 범례를 눌러도 돼요.</p>
+            )}
+          </div>
+        )}
+        {focusTier && (
+          <div className={styles.tierList} style={{ "--t": `var(--t-${focusTier})` } as CSSProperties}>
+            <p className={styles.tierListHead}>
+              <TierEmblem tier={focusTier} size={24} />
+              <span>
+                {focusName} <span className="num">{sameTier.length}</span>곳
+              </span>
+            </p>
+            <ol className={styles.tierRows}>
+              {sameTier.map((r) => (
+                <li key={r.slug}>
+                  <button
+                    type="button"
+                    className={styles.tierRow}
+                    aria-current={r.slug === shown?.slug ? "true" : undefined}
+                    onClick={() => pick(r.slug)}
+                  >
+                    <span className={`${styles.tierRowRank} num`}>{r.rank}</span>
+                    <span className={styles.tierRowName}>{r.name}</span>
+                    <span className={`${styles.tierRowGeupji} num`}>{r.geupji}</span>
+                    <span className={styles.tierRowPrice}>
+                      <span className="num">{r.priceEok}</span>억
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
         )}
       </aside>
     </div>

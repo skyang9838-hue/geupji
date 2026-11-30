@@ -62,7 +62,7 @@ export default async function MapPage() {
         <header className={styles.head}>
           <h1 className={styles.title}>급지 지도</h1>
           <p className={styles.lede}>
-            대장아파트 {REGIONS.length}곳의 오늘 티어를 파랑 5단계로 칠했어요. 밝을수록 높은 급지예요. 지역이나 범례를 가리키면 같은 티어만 밝아져요.
+            대장아파트 {REGIONS.length}곳의 오늘 티어를 파랑 5단계로 칠했어요. 밝을수록 높은 급지예요. 지역이나 범례를 가리키면 같은 티어만 밝아지고, 누르면 고정돼요.
             {edition ? ` ${formatKoreanDate(edition.asOf)} 실거래 기준.` : ""} 지역을 누르면 대장 단지와 대표가가 나와요.
           </p>
         </header>

@@ -299,3 +299,89 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ── 오른쪽: 지역 카드 + 같은 티어 목록 (2026-12-01) ── */
+
+.side {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tierList {
+  padding: 14px 10px 10px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: inset 3px 0 0 var(--t);
+}
+
+.tierListHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.tierRows {
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+
+.tierRow {
+  display: grid;
+  grid-template-columns: 2em minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tierRow:hover,
+.tierRow:focus-visible {
+  background: var(--panel-2);
+}
+
+.tierRow[aria-current] {
+  background: var(--panel-3);
+}
+
+.tierRowRank {
+  font-size: 13px;
+  color: var(--text-3);
+  text-align: right;
+}
+
+.tierRowName {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tierRowGeupji {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.tierRowPrice {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.tierRowPrice :global(.num) {
+  margin-right: 1px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-2);
+}

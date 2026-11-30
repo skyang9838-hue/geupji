@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { TierEmblem } from "@/components/emblem/TierEmblem";
-import { areaLabel, CHALLENGER_NAMES, type RegionDef } from "@/data/regions";
+import { CHALLENGER_NAMES, type RegionDef } from "@/data/regions";
 import type { RegionSnapshot } from "@/lib/stats/snapshot";
 import { priceAtGeupji, TIERS, type Tier } from "@/lib/stats/tiers";
 import styles from "./TierBoard.module.css";
@@ -17,7 +17,7 @@ export const BOARD_GROUPS: readonly { id: string; name: string; sidos: readonly 
 
 /**
  * The ladder as a tier list: one row per tier, split into 서울 | 경기·인천 | 지방,
- * each region a one-line chip (name and price). Rank, leader and district show on hover.
+ * each region a two-line card: rank, name and price, then the leader (2026-12-01 사용자: 한 줄 칩은 너무 작다).
  */
 export function TierBoard({ snapshots, regions }: { snapshots: RegionSnapshot[]; regions: RegionDef[] }) {
   const bySlug = new Map(regions.map((r) => [r.slug, r]));
@@ -42,7 +42,7 @@ export function TierBoard({ snapshots, regions }: { snapshots: RegionSnapshot[];
               style={{ "--c": `var(--t-${tier.id})`, "--i": i } as CSSProperties}
             >
               <div className={styles.label}>
-                <TierEmblem tier={tier.id} size={40} className={styles.emblem} />
+                <TierEmblem tier={tier.id} size={48} className={styles.emblem} />
                 <div>
                   <p className={styles.tierName}>{tier.name}</p>
                   <p className={styles.rule}>{rule(tier, anchor)}</p>
@@ -57,17 +57,15 @@ export function TierBoard({ snapshots, regions }: { snapshots: RegionSnapshot[];
                       <ul className={styles.chips}>
                         {inGroup.map((s) => {
                           const region = bySlug.get(s.regionSlug)!;
-                          const tip = `${s.standing!.rank}위 · ${s.leader?.name ? `${s.leader.name} · ` : ""}${areaLabel(region)}`;
                           return (
                             <li key={s.regionSlug}>
-                              <Link href={`/r/${region.slug}`} className={styles.chip} aria-label={`${region.name}, ${tip}`}>
+                              <Link href={`/r/${region.slug}`} className={styles.chip}>
+                                <span className={`${styles.rank} num`}>{s.standing!.rank}</span>
                                 <span className={styles.name}>{region.name}</span>
                                 <span className={styles.price}>
                                   <span className="num">{(s.rep!.priceManwon / EOK).toFixed(1)}</span>억
                                 </span>
-                                <span className={styles.tip} aria-hidden="true">
-                                  {tip}
-                                </span>
+                                <span className={styles.leader}>{s.leader?.name ?? "대장 미정"}</span>
                               </Link>
                             </li>
                           );

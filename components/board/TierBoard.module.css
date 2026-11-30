@@ -1,11 +1,11 @@
 /* The tier list as a stack of flat tiles on the black canvas: no borders, no
    shadows, just surface steps (#161617 row, #1d1d1f chip, #272729 on hover).
    A tier's color appears only in its emblem and one thin mark per row.
-   2026-11-30: one-line chips in three columns (서울 | 경기·인천 | 지방) so the
-   whole ladder reads top to bottom in about a screen. */
+   2026-11-30: three columns (서울 | 경기·인천 | 지방) inside each tier row;
+   2026-12-01: two-line cards again, since one-line chips read too small. */
 
 .board {
-  --cols: 200px minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 0.65fr);
+  --cols: 210px minmax(0, 1fr) minmax(0, 1.45fr) minmax(176px, 0.55fr);
 }
 
 .head {
@@ -69,15 +69,15 @@
 }
 
 .tierName {
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.25;
 }
 
 .rule {
-  margin-top: 1px;
-  font-size: 13px;
+  margin-top: 2px;
+  font-size: 14px;
   color: var(--text-3);
   white-space: nowrap;
 }
@@ -94,11 +94,19 @@
   display: none;
 }
 
+/* cards size to their top line (rank · name · price) and wrap, so short names sit 2–3 to a row */
 .chips {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  width: 100%;
+}
+
+.chips li {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .empty .emblem {
@@ -114,15 +122,20 @@
   opacity: 0.3;
 }
 
+/* two lines: rank · name · price, then the leader */
 .chip {
-  position: relative;
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "rank name price"
+    ".    leader leader";
   align-items: baseline;
-  gap: 7px;
-  padding: 7px 11px;
-  border-radius: 10px;
+  column-gap: 6px;
+  row-gap: 3px;
+  height: 100%;
+  padding: 10px 10px 10px 8px;
+  border-radius: 12px;
   background: var(--panel-2);
-  white-space: nowrap;
   transition: background-color 140ms ease;
 }
 
@@ -131,47 +144,48 @@
   background: var(--panel-3);
 }
 
-.name {
-  font-size: 16px;
+.rank {
+  grid-area: rank;
+  min-width: 1.4em;
+  font-size: 13px;
   font-weight: 600;
+  color: var(--text-3);
+  text-align: right;
+}
+
+.name {
+  grid-area: name;
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .price {
-  font-size: 13px;
+  grid-area: price;
+  font-size: 14px;
   color: var(--text-3);
+  white-space: nowrap;
 }
 
 .price :global(.num) {
   margin-right: 1px;
-  font-size: 15px;
+  font-size: 19px;
   font-weight: 600;
-  color: var(--text-2);
-}
-
-/* rank · leader · district, shown above the chip on hover or keyboard focus */
-.tip {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  z-index: 5;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--panel-3);
-  font-size: 13px;
   color: var(--text);
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, 4px);
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease;
 }
 
-.chip:hover .tip,
-.chip:focus-visible .tip {
-  opacity: 1;
-  transform: translate(-50%, 0);
+/* width 0 + min-width 100%: the leader never widens the card, it takes the top line's width */
+.leader {
+  grid-area: leader;
+  width: 0;
+  min-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--text-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 @media (max-width: 720px) {
@@ -204,9 +218,5 @@
     font-size: 13px;
     font-weight: 600;
     color: var(--text-3);
-  }
-  /* the hover tip has nowhere to sit on a phone; a tap opens the region instead */
-  .tip {
-    display: none;
   }
 }

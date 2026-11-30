@@ -22,6 +22,8 @@ interface Props {
   jumps: MapJump[];
   jump: { key: string; n: number };
   selected: string | null;
+  /** 목록에서 고른 지역으로 지도를 옮긴다 (n이 바뀔 때마다) */
+  flyTo: { slug: string | null; n: number };
   /** 이 티어 지역만 티어색으로 밝게, 나머지는 흐리게 (null이면 평소 색) */
   focusTier: TierId | null;
   onSelect: (slug: string | null) => void;
@@ -35,7 +37,7 @@ interface RegionLayer {
   tier: TierId | null;
 }
 
-export default function RegionMap({ regions, jumps, jump, selected, focusTier, onSelect, onHover }: Props) {
+export default function RegionMap({ regions, jumps, jump, selected, flyTo, focusTier, onSelect, onHover }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layers = useRef(new Map<string, RegionLayer>());
@@ -129,7 +131,14 @@ export default function RegionMap({ regions, jumps, jump, selected, focusTier, o
     if (target) fitTo(map.current, target.slugs, layers.current);
   }, [jump, jumps]);
 
-  // 같은 티어 밝히기 + 고른 지역 테두리
+  // 목록에서 고른 지역으로
+  useEffect(() => {
+    if (!map.current || flyTo.n === 0 || !flyTo.slug) return;
+    const l = layers.current.get(flyTo.slug);
+    if (l) map.current.fitBounds(l.bounds, { padding: [60, 60], maxZoom: 12 });
+  }, [flyTo]);
+
+  // 같은 티어 밝히기(나머지는 회색) + 고른 지역 테두리
   useEffect(() => {
     const paint = () => {
       const el = box.current;
@@ -140,7 +149,7 @@ export default function RegionMap({ regions, jumps, jump, selected, focusTier, o
           style =
             tier === focusTier
               ? { ...base, fillColor: TIER_COLOR[focusTier], fillOpacity: 0.95, color: "#ffffff", opacity: 0.9, weight: 1.5 }
-              : { ...base, fillOpacity: 0.12, opacity: 0.18 };
+              : { ...base, fillColor: "#55555b", fillOpacity: 0.6, color: "#8e8e93", opacity: 0.5 };
         }
         if (slug === selected) style = { ...style, weight: 3.5, color: "#ffffff", opacity: 1 };
         layer.setStyle(style);
