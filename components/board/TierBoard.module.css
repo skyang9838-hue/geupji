@@ -1,17 +1,37 @@
 /* The tier list as a stack of flat tiles on the black canvas: no borders, no
    shadows, just surface steps (#161617 row, #1d1d1f chip, #272729 on hover).
-   A tier's color appears only in its emblem and one thin mark per row. */
+   A tier's color appears only in its emblem and one thin mark per row.
+   2026-11-30: one-line chips in three columns (서울 | 경기·인천 | 지방) so the
+   whole ladder reads top to bottom in about a screen. */
 
 .board {
+  --cols: 200px minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 0.65fr);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: var(--cols);
+  padding: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.head span {
+  padding-left: 12px;
+}
+
+.rows {
   list-style: none;
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
 .row {
   position: relative;
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: var(--cols);
+  align-items: stretch;
   border-radius: var(--radius);
   background: var(--panel);
   animation: enter 560ms var(--ease) backwards;
@@ -22,8 +42,8 @@
 .row::before {
   content: "";
   position: absolute;
-  top: 22px;
-  bottom: 22px;
+  top: 14px;
+  bottom: 14px;
   left: 0;
   width: 3px;
   border-radius: 0 3px 3px 0;
@@ -40,8 +60,8 @@
 .label {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 18px 16px 18px 24px;
+  gap: 10px;
+  padding: 10px 10px 10px 18px;
 }
 
 .emblem {
@@ -49,37 +69,36 @@
 }
 
 .tierName {
-  font-size: 22px;
+  font-size: 17px;
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.25;
 }
 
 .rule {
-  margin-top: 3px;
-  font-size: 16px;
+  margin-top: 1px;
+  font-size: 13px;
   color: var(--text-3);
+  white-space: nowrap;
 }
 
-.members {
+.group {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 8px 6px;
+  border-left: 1px solid var(--line);
+}
+
+.groupName {
+  display: none;
+}
+
+.chips {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  align-content: center;
-  gap: 8px;
-  padding: 14px;
-}
-
-.members li {
-  flex: 0 1 300px;
-  min-width: 0;
-}
-
-.none {
-  align-self: center;
-  padding: 14px 22px;
-  font-size: 17px;
-  color: var(--text-3);
+  gap: 6px;
 }
 
 .empty .emblem {
@@ -96,106 +115,98 @@
 }
 
 .chip {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
-  grid-template-areas:
-    "rank name step"
-    ".    area price";
+  position: relative;
+  display: inline-flex;
   align-items: baseline;
-  column-gap: 10px;
-  row-gap: 4px;
-  height: 100%;
-  padding: 14px 16px 14px 12px;
-  border-radius: 14px;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: 10px;
   background: var(--panel-2);
+  white-space: nowrap;
   transition: background-color 140ms ease;
 }
 
-.chip:hover {
+.chip:hover,
+.chip:focus-visible {
   background: var(--panel-3);
-}
-
-.rank {
-  grid-area: rank;
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--text-3);
-  text-align: right;
 }
 
 .name {
-  grid-area: name;
-  overflow: hidden;
-  font-size: 18px;
-  font-weight: 600;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.step {
-  grid-area: step;
-  justify-self: end;
-  padding: 1px 9px;
-  border-radius: 999px;
-  background: var(--panel-3);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text-2);
-  white-space: nowrap;
-}
-
-.chip:hover .step {
-  background: var(--line-2);
-}
-
-.area {
-  grid-area: area;
-  overflow: hidden;
   font-size: 16px;
-  color: var(--text-3);
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  font-weight: 600;
 }
 
 .price {
-  grid-area: price;
-  justify-self: end;
-  font-size: 16px;
-  color: var(--text-2);
-  white-space: nowrap;
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 .price :global(.num) {
   margin-right: 1px;
-  font-size: 24px;
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.1;
+  color: var(--text-2);
+}
+
+/* rank · leader · district, shown above the chip on hover or keyboard focus */
+.tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--panel-3);
+  font-size: 13px;
   color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+
+.chip:hover .tip,
+.chip:focus-visible .tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 @media (max-width: 720px) {
+  .head {
+    display: none;
+  }
   .row {
     grid-template-columns: 1fr;
+    padding-bottom: 6px;
   }
   .row::before {
-    top: 18px;
+    top: 14px;
     bottom: auto;
-    height: 44px;
+    height: 36px;
   }
   .label {
-    padding: 16px 16px 8px 20px;
+    padding: 12px 14px 4px 18px;
   }
-  .emblem {
-    width: 44px;
-    height: 44px;
+  .group {
+    display: block;
+    padding: 4px 14px 8px 18px;
+    border-left: 0;
   }
-  .members {
-    padding: 4px 10px 10px;
+  .groupEmpty {
+    display: none;
   }
-  .members li {
-    flex: 1 1 100%;
+  .groupName {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-3);
   }
-  .none {
-    padding: 0 20px 18px;
+  /* the hover tip has nowhere to sit on a phone; a tap opens the region instead */
+  .tip {
+    display: none;
   }
 }

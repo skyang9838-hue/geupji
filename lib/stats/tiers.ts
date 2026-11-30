@@ -40,17 +40,21 @@ export interface Tier {
  *
  * 2026-11-06: hand-picked regions (반포·대치·개포·성수) took challenger as a block, so every bound below moved
  * down one tier (master 1.7 → 2.1, …, bronze 4.0 → 4.4).
+ *
+ * 2026-11-30 (사용자): the top is grouped loosely and the crowded 12–18억 band is cut finely, so the tiers
+ * hold 4·2·7·5·5·4·5·6·7·6 regions instead of 4·2·4·1·4·9·12·4·6·5. Against that day's anchor (50.1억)
+ * the bounds sit near 20 · 17 · 15 · 13 · 12.5 · 11.5 · 8억; gold is narrow because 12.5–13억 is dense.
  */
 export const TIERS: readonly Tier[] = [
-  { level: 0, id: "challenger", name: "챌린저", maxGeupji: 2.1, seats: 1 },
-  { level: 1, id: "grandmaster", name: "그랜드마스터", maxGeupji: 2.1, seats: 2 },
-  { level: 2, id: "master", name: "마스터", maxGeupji: 2.1 },
-  { level: 3, id: "diamond", name: "다이아몬드", maxGeupji: 2.4 },
-  { level: 4, id: "emerald", name: "에메랄드", maxGeupji: 2.8 },
-  { level: 5, id: "platinum", name: "플래티넘", maxGeupji: 3.2 },
-  { level: 6, id: "gold", name: "골드", maxGeupji: 3.6 },
-  { level: 7, id: "silver", name: "실버", maxGeupji: 4.0 },
-  { level: 8, id: "bronze", name: "브론즈", maxGeupji: 4.4 },
+  { level: 0, id: "challenger", name: "챌린저", maxGeupji: 2.65, seats: 1 },
+  { level: 1, id: "grandmaster", name: "그랜드마스터", maxGeupji: 2.65, seats: 2 },
+  { level: 2, id: "master", name: "마스터", maxGeupji: 2.65 },
+  { level: 3, id: "diamond", name: "다이아몬드", maxGeupji: 2.95 },
+  { level: 4, id: "emerald", name: "에메랄드", maxGeupji: 3.17 },
+  { level: 5, id: "platinum", name: "플래티넘", maxGeupji: 3.43 },
+  { level: 6, id: "gold", name: "골드", maxGeupji: 3.5 },
+  { level: 7, id: "silver", name: "실버", maxGeupji: 3.65 },
+  { level: 8, id: "bronze", name: "브론즈", maxGeupji: 4.3 },
   { level: 9, id: "iron", name: "아이언", maxGeupji: Infinity },
 ];
 

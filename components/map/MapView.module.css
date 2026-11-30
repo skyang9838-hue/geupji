@@ -217,3 +217,85 @@
     min-height: 0;
   }
 }
+
+/* ── 범례: 티어마다 한 칸. 가리키거나 누르면 그 티어만 지도에서 밝아진다 ── */
+
+.legendWrap {
+  margin-top: 20px;
+}
+
+.legendTitle {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.legendTitle span {
+  margin-left: 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+  list-style: none;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.legendItem:hover,
+.legendItem[data-on] {
+  background: var(--panel-3);
+  border-color: var(--t);
+}
+
+.swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--c);
+}
+
+.legendItem[data-on] .swatch {
+  background: var(--t);
+}
+
+.legendName {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.legendCount {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+@media (max-width: 900px) {
+  .legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

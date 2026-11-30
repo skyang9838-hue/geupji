@@ -12,17 +12,18 @@ export function formatTier(s: Standing): string {
   return s.division ? `${s.tier.name} ${romanDivision(s.division)}` : s.tier.name;
 }
 
-/** "2.1급지" — one decimal, as the community 급지표 writes it. */
+/** "2.65급지" — two decimals, since the tier bounds are two decimals (2026-11-30). */
 export function formatGeupji(s: Standing): string {
   return `${geupjiLabel(s.geupji)}급지`;
 }
 
 /**
- * One decimal, rounded up: a tier owns (better bound, worse bound], so 2.12
- * (emerald) reads 2.2, never the diamond-looking 2.1.
+ * Two decimals, rounded up: a tier owns (better bound, worse bound], so 3.431
+ * (gold) reads 3.44, never the platinum-looking 3.43. The slack absorbs the
+ * error of a price rounded to whole 만원.
  */
 export function geupjiLabel(g: number): string {
-  return (Math.ceil(g * 10 - 1e-9) / 10).toFixed(1);
+  return (Math.ceil(g * 100 - 1e-3) / 100).toFixed(2);
 }
 
 export function formatLp(s: Standing): string {

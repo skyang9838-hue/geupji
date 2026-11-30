@@ -21,7 +21,7 @@ describe("rankEdition", () => {
     const [banpo, songdo] = rankEdition([facts("banpo", 50), facts("songdo", 12)], new Set(["banpo"]));
 
     expect(banpo.standing).toMatchObject({ rank: 1, tier: { id: "challenger" }, anchorManwon: 500000 });
-    expect(songdo.standing).toMatchObject({ rank: 2, tier: { id: "gold" } });
+    expect(songdo.standing).toMatchObject({ rank: 2, tier: { id: "silver" } });
   });
 
   it("seats every flagged region as challenger, month by month too", () => {
@@ -39,7 +39,7 @@ describe("rankEdition", () => {
   it("lets every region set the anchor when no Seoul set is given", () => {
     const [, songdo] = rankEdition([facts("banpo", 50), facts("songdo", 12)]);
 
-    expect(songdo.standing).toMatchObject({ anchorManwon: 310000, tier: { id: "emerald" } });
+    expect(songdo.standing).toMatchObject({ anchorManwon: 310000, tier: { id: "diamond" } });
   });
 
   it("records every month's rank and tier", () => {

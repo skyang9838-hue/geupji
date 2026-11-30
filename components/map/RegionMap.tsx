@@ -3,7 +3,9 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef } from "react";
+import { TIER_COLOR } from "@/lib/emblem/colors";
 import { mapColor } from "@/lib/emblem/map-steps";
+import type { TierId } from "@/lib/stats/tiers";
 import type { MapJump, MapRegion } from "./types";
 import styles from "./MapView.module.css";
 
@@ -20,6 +22,8 @@ interface Props {
   jumps: MapJump[];
   jump: { key: string; n: number };
   selected: string | null;
+  /** 이 티어 지역만 티어색으로 밝게, 나머지는 흐리게 (null이면 평소 색) */
+  focusTier: TierId | null;
   onSelect: (slug: string | null) => void;
   onHover: (slug: string | null) => void;
 }
@@ -28,15 +32,16 @@ interface RegionLayer {
   layer: L.Path;
   bounds: L.LatLngBounds;
   base: L.PathOptions;
+  tier: TierId | null;
 }
 
-export default function RegionMap({ regions, jumps, jump, selected, onSelect, onHover }: Props) {
+export default function RegionMap({ regions, jumps, jump, selected, focusTier, onSelect, onHover }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layers = useRef(new Map<string, RegionLayer>());
-  const latest = useRef({ onSelect, onHover, jumps, regions });
+  const latest = useRef({ onSelect, onHover, jumps, regions, paint: () => {} });
   useEffect(() => {
-    latest.current = { onSelect, onHover, jumps, regions };
+    latest.current = { ...latest.current, onSelect, onHover, jumps, regions };
   });
 
   // 지도는 한 번만 만든다
@@ -99,9 +104,10 @@ export default function RegionMap({ regions, jumps, jump, selected, onSelect, on
             latest.current.onSelect(slug);
           });
           layer.addTo(m);
-          store.set(slug, { layer, bounds, base });
+          store.set(slug, { layer, bounds, base, tier: region.tier });
         }
         el.dataset.painted = String(store.size);
+        latest.current.paint();
         fitTo(m, latest.current.jumps[0].slugs, store);
       })
       .catch(() => {
@@ -123,14 +129,28 @@ export default function RegionMap({ regions, jumps, jump, selected, onSelect, on
     if (target) fitTo(map.current, target.slugs, layers.current);
   }, [jump, jumps]);
 
-  // 고른 지역 테두리 강조
+  // 같은 티어 밝히기 + 고른 지역 테두리
   useEffect(() => {
-    for (const [slug, { layer, base }] of layers.current) {
-      const on = slug === selected;
-      layer.setStyle(on ? { ...base, weight: 3.5, color: "#ffffff", opacity: 1, fillOpacity: 0.95 } : base);
-      if (on) layer.bringToFront();
-    }
-  }, [selected]);
+    const paint = () => {
+      const el = box.current;
+      if (el) el.dataset.focus = focusTier ?? "";
+      for (const [slug, { layer, base, tier }] of layers.current) {
+        let style: L.PathOptions = base;
+        if (focusTier) {
+          style =
+            tier === focusTier
+              ? { ...base, fillColor: TIER_COLOR[focusTier], fillOpacity: 0.95, color: "#ffffff", opacity: 0.9, weight: 1.5 }
+              : { ...base, fillOpacity: 0.12, opacity: 0.18 };
+        }
+        if (slug === selected) style = { ...style, weight: 3.5, color: "#ffffff", opacity: 1 };
+        layer.setStyle(style);
+        if (focusTier && tier === focusTier) layer.bringToFront();
+      }
+      if (selected) layers.current.get(selected)?.layer.bringToFront();
+    };
+    latest.current.paint = paint;
+    paint();
+  }, [selected, focusTier]);
 
   return <div ref={box} className={styles.leaflet} data-painted="0" />;
 }

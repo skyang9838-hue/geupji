@@ -1,7 +1,6 @@
 import { TierBoard } from "@/components/board/TierBoard";
 import { RankFlow } from "@/components/charts/RankFlow";
 import { TierEmblem } from "@/components/emblem/TierEmblem";
-import { Leaderboard } from "@/components/leaderboard/Leaderboard";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { TopBar } from "@/components/site/TopBar";
 import { REGIONS } from "@/data/regions";
@@ -60,14 +59,6 @@ export default async function RankingPage() {
             <p>월말 순위 · 1년은 달마다, 12년·20년은 해마다 · 선을 가리키면 그 단지만 보여요</p>
           </header>
           <RankFlow snapshots={edition.snapshots} regions={REGIONS} />
-        </section>
-
-        <section className={styles.section} aria-labelledby="board-title">
-          <header className="section-head">
-            <h2 id="board-title">전체 순위</h2>
-            <p>84㎡ 대표가 = 최근 90일 정상 거래의 중위값 · 해제·직거래 제외</p>
-          </header>
-          <Leaderboard snapshots={edition.snapshots} regions={REGIONS} events={edition.events} />
         </section>
       </main>
       <SiteFooter />

@@ -15,6 +15,15 @@ export interface MapRegion {
   leaderName: string | null;
 }
 
+/** 범례 한 줄: 티어 하나 (2026-11-30부터 티어마다, 올리면 그 티어만 밝게) */
+export interface MapLegendItem {
+  tier: TierId;
+  name: string;
+  count: number;
+  /** 평소 지도 색 (파랑 5단계 중 하나) */
+  color: string;
+}
+
 /** 첫 화면·바로가기 묶음 */
 export interface MapJump {
   key: string;

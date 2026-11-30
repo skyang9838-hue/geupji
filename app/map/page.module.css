@@ -17,51 +17,7 @@
 }
 
 .legendWrap {
-  margin: 28px 0 80px;
-}
-
-.legendTitle {
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.legend {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 14px;
-  list-style: none;
-}
-
-.legend li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: var(--panel);
-}
-
-.swatch {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
-  background: var(--c);
-}
-
-.tierName {
-  min-width: 0;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.count {
-  margin-left: auto;
-  font-size: 15px;
-  color: var(--text-3);
+  margin: 0 0 80px;
 }
 
 .note {
@@ -75,20 +31,7 @@
   color: var(--link);
 }
 
-@media (max-width: 900px) {
-  .legend {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 560px) {
-  .legend li {
-    gap: 6px;
-    padding: 10px;
-  }
-  .tierName {
-    font-size: 15px;
-  }
   .head {
     padding: 40px 0 20px;
   }

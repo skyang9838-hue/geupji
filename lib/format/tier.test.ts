@@ -21,7 +21,7 @@ describe("romanDivision", () => {
 
 describe("formatTier", () => {
   it("names a divided tier with its division", () => {
-    expect(formatTier(standing(2.22))).toBe("다이아몬드 II");
+    expect(formatTier(standing(2.77))).toBe("다이아몬드 II");
   });
 
   it("names an apex tier alone", () => {
@@ -30,27 +30,28 @@ describe("formatTier", () => {
 });
 
 describe("formatGeupji", () => {
-  it("writes 급지 to one decimal, rounded up so it never reads as the better tier", () => {
-    expect(formatGeupji(standing(2.24))).toBe("2.3급지");
-    expect(formatGeupji(standing(2.12))).toBe("2.2급지");
-    expect(formatGeupji(top())).toBe("1.0급지");
+  it("writes 급지 to two decimals, rounded up so it never reads as the better tier", () => {
+    expect(formatGeupji(standing(2.24))).toBe("2.24급지");
+    expect(formatGeupji(standing(3.423))).toBe("3.43급지");
+    expect(formatGeupji(standing(3.431))).toBe("3.44급지");
+    expect(formatGeupji(top())).toBe("1.00급지");
   });
 });
 
 describe("formatLp", () => {
   it("groups thousands", () => {
-    expect(formatLp(top())).toBe("2,286 LP");
-    expect(formatLp(standing(2.22))).toBe("39 LP");
+    expect(formatLp(top())).toBe("3,000 LP");
+    expect(formatLp(standing(2.77))).toBe("39 LP");
   });
 });
 
 describe("formatClimb", () => {
   it("says how far the next division is", () => {
-    expect(formatClimb(standing(2.22))).toBe("다이아몬드 I까지 6,427만");
+    expect(formatClimb(standing(2.77))).toBe("다이아몬드 I까지 4,735만");
   });
 
   it("names the next tier from division I", () => {
-    expect(formatClimb(standing(2.13))).toBe("마스터까지 4,486만");
+    expect(formatClimb(standing(2.68))).toBe("마스터까지 3,305만");
   });
 
   it("names the seat above for grandmaster", () => {

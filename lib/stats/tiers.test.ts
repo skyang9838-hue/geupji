@@ -79,12 +79,12 @@ describe("anchorPrice", () => {
 
 describe("bandTier", () => {
   it("counts a 급지 exactly on a bound as the better tier", () => {
-    expect(bandTier(2.1).id).toBe("master");
-    expect(bandTier(2.11).id).toBe("diamond");
+    expect(bandTier(2.65).id).toBe("master");
+    expect(bandTier(2.66).id).toBe("diamond");
   });
 
-  it("places 급지 by bound: 2.4 diamond, 2.8 emerald, 3.2 platinum, 3.6 gold, 4.0 silver, 4.4 bronze", () => {
-    expect([2.4, 2.8, 3.2, 3.6, 4.0, 4.4, 4.41].map((g) => bandTier(g).id)).toEqual([
+  it("places 급지 by bound: 2.95 diamond, 3.17 emerald, 3.43 platinum, 3.5 gold, 3.65 silver, 4.3 bronze", () => {
+    expect([2.95, 3.17, 3.43, 3.5, 3.65, 4.3, 4.31].map((g) => bandTier(g).id)).toEqual([
       "diamond",
       "emerald",
       "platinum",
@@ -121,7 +121,7 @@ describe("rankStandings", () => {
   it("measures 급지 against the anchors only", () => {
     const s = standings({ banpo: 50, songdo: 12 }, ["banpo"]);
 
-    expect(s.get("songdo")).toMatchObject({ tier: { id: "gold" }, anchorManwon: ANCHOR });
+    expect(s.get("songdo")).toMatchObject({ tier: { id: "silver" }, anchorManwon: ANCHOR });
     expect(s.get("songdo")!.geupji).toBeCloseTo(1 + 1.8 * Math.log(50 / 12), 10);
   });
 
@@ -135,7 +135,7 @@ describe("rankStandings", () => {
     }
   });
 
-  it("with no challenger flagged, seats one challenger and two grandmasters inside 2.1급지; the rest there stay master", () => {
+  it("with no challenger flagged, seats one challenger and two grandmasters inside 2.65급지; the rest there stay master", () => {
     const s = standings({ a: 50, b: 45, c: 42, d: 40 });
 
     expect(["a", "b", "c", "d"].map((k) => s.get(k)?.tier.id)).toEqual([
@@ -146,18 +146,18 @@ describe("rankStandings", () => {
     ]);
   });
 
-  it("keeps a grandmaster seat empty rather than seat a region past 2.1급지", () => {
-    expect(standings({ banpo: 50, songdo: 12 }, ["banpo"]).get("songdo")?.tier.id).toBe("gold");
-    expect(alone(2.11).tier.id).toBe("diamond");
+  it("keeps a grandmaster seat empty rather than seat a region past 2.65급지", () => {
+    expect(standings({ banpo: 50, songdo: 12 }, ["banpo"]).get("songdo")?.tier.id).toBe("silver");
+    expect(alone(2.66).tier.id).toBe("diamond");
   });
 
   it("splits a tier into divisions IV–I and counts LP inside the division", () => {
-    // diamond 2.1–2.4급지 in 0.075 steps: 2.22 sits in II, 40% of the way to I
-    expect(alone(2.22)).toMatchObject({ tier: { id: "diamond" }, division: 2, lp: 39 });
+    // diamond 2.65–2.95급지 in 0.075 steps: 2.77 sits in II, 40% of the way to I
+    expect(alone(2.77)).toMatchObject({ tier: { id: "diamond" }, division: 2, lp: 39 });
   });
 
   it("starts a tier at division IV with 0 LP", () => {
-    expect(alone(2.3999)).toMatchObject({ tier: { id: "diamond" }, division: 4, lp: 0 });
+    expect(alone(2.9499)).toMatchObject({ tier: { id: "diamond" }, division: 4, lp: 0 });
   });
 
   it("puts anything past 4.8급지 at Iron IV, 0 LP", () => {
@@ -165,17 +165,17 @@ describe("rankStandings", () => {
   });
 
   it("gives apex tiers no division and one LP per 100만원 over master's floor", () => {
-    expect(rankStandings([{ key: "a", priceManwon: ANCHOR }]).get("a")).toMatchObject({ division: null, lp: 2286 });
-    expect(alone(1.5)).toMatchObject({ tier: { id: "grandmaster" }, division: null, lp: 1073 });
+    expect(rankStandings([{ key: "a", priceManwon: ANCHOR }]).get("a")).toMatchObject({ division: null, lp: 3000 });
+    expect(alone(1.5)).toMatchObject({ tier: { id: "grandmaster" }, division: null, lp: 1788 });
   });
 
   it("measures the climb to the next division floor", () => {
-    // Diamond II → Diamond I at 2.175급지
-    expect(alone(2.22).toNext).toBe(6427);
+    // Diamond II → Diamond I at 2.725급지
+    expect(alone(2.77).toNext).toBe(4735);
   });
 
   it("measures division I's climb to the next tier's floor", () => {
-    expect(alone(2.13).toNext).toBe(4486);
+    expect(alone(2.68).toNext).toBe(3305);
   });
 
   it("measures master's climb to the lowest grandmaster", () => {
