@@ -10,6 +10,10 @@ export interface ApplyResult {
 
 export const tradeKey = (t: { sourceKey: string; occurrence: number }) => `${t.sourceKey}#${t.occurrence}`;
 
+// The Actions runner (US) is far from the DB (Singapore): each statement is a
+// long round trip, so Prisma's 5-second default transaction timeout runs out.
+const TX_OPTIONS = { maxWait: 20_000, timeout: 300_000 };
+
 const toDate = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00Z`) : null);
 const toIso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
 
@@ -93,7 +97,7 @@ export async function applyTrades(db: PrismaClient, trades: KeyedTrade[]): Promi
   }
 
   const created = inserts.length ? await db.trade.createManyAndReturn({ data: inserts, select: { id: true } }) : [];
-  if (updates.length) await db.$transaction(updates);
+  if (updates.length) await db.$transaction(updates, TX_OPTIONS);
 
   return { insertedIds: created.map((c) => c.id), updated: updates.length, newlyCancelled };
 }
@@ -131,7 +135,7 @@ async function upsertComplexes(db: PrismaClient, trades: KeyedTrade[]): Promise<
     }
   }
   if (creates.length) await db.complex.createMany({ data: creates, skipDuplicates: true });
-  if (updates.length) await db.$transaction(updates);
+  if (updates.length) await db.$transaction(updates, TX_OPTIONS);
 }
 
 /**
